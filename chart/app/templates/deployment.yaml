@@ -1,0 +1,54 @@
+{{- range .Values.versions }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-{{ .name }}
+  labels:
+    app: app
+    version: {{ .name }}
+spec:
+  replicas: {{ $.Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: app
+      version: {{ .name }}
+  template:
+    metadata:
+      labels:
+        app: app
+        version: {{ .name }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $.Values.service.targetPort }}
+          env:
+            - name: VERSION
+              value: {{ .name | quote }}
+            - name: PORT
+              value: {{ $.Values.service.targetPort | quote }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+{{- end }}

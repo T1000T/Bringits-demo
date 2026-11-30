@@ -1,0 +1,30 @@
+image:
+  repository: demo-app
+  tag: local
+  pullPolicy: IfNotPresent
+
+replicaCount: 1   # replicas per version
+
+# One Deployment (app-<name>) is created per entry.
+# weight = percentage of traffic; weights must add up to 100.
+versions:
+  - name: v1
+    weight: 90
+  - name: v2
+    weight: 10
+
+service:
+  port: 80
+  targetPort: 8080
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+istio:
+  enabled: true      # VirtualService, DestinationRule, PeerAuthentication (needs Istio CRDs)
+  mtlsMode: STRICT

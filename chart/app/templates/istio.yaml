@@ -1,0 +1,43 @@
+{{- if .Values.istio.enabled }}
+{{- $host := printf "app.%s.svc.cluster.local" .Release.Namespace }}
+---
+# Named groups of pods (subsets), selected by the "version" label.
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: app
+spec:
+  host: {{ $host }}
+  subsets:
+    {{- range .Values.versions }}
+    - name: {{ .name }}
+      labels:
+        version: {{ .name }}
+    {{- end }}
+---
+# Weighted routing between the subsets.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: app
+spec:
+  hosts:
+    - {{ $host }}
+  http:
+    - route:
+        {{- range .Values.versions }}
+        - destination:
+            host: {{ $host }}
+            subset: {{ .name }}
+          weight: {{ .weight }}
+        {{- end }}
+---
+# Namespace-wide mTLS: sidecars reject plaintext traffic.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+spec:
+  mtls:
+    mode: {{ .Values.istio.mtlsMode }}
+{{- end }}

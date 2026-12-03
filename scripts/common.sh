@@ -12,17 +12,9 @@ use_ctx() { kubectl config use-context "kind-${CLUSTER}" >/dev/null; }
 # A long-running pod inside the mesh (gets a sidecar because ns "app" is labelled).
 # It reuses our own image, which already has python.
 ensure_client() {
-  state=$(kubectl -n "$NS" get pod "$CLIENT" \
-    -o jsonpath='{.status.phase} {.status.containerStatuses[*].ready}' 2>/dev/null || true)
-  # exists but not "Running" with both containers ready -> stale, replace it
-  if [ -n "$state" ] && [ "$state" != "Running true true" ]; then
-    kubectl -n "$NS" delete pod "$CLIENT" --force --grace-period=0 >/dev/null 2>&1 || true
-    state=""
-  fi
-  if [ -z "$state" ]; then
-    kubectl -n "$NS" run "$CLIENT" --image="$IMAGE" --image-pull-policy=Never \
-      --restart=Never --command -- sleep infinity >/dev/null
-  fi
-  kubectl -n "$NS" wait --for=condition=Ready "pod/$CLIENT" --timeout=120s >/dev/null
+  kubectl -n "$NS" get deploy "$CLIENT" >/dev/null 2>&1 || \
+    kubectl -n "$NS" create deployment "$CLIENT" --image="$IMAGE" -- sleep infinity >/dev/null
+  kubectl -n "$NS" rollout status "deploy/$CLIENT" --timeout=120s >/dev/null
 }
-mesh_exec() { kubectl -n "$NS" exec -i "$CLIENT" -c "$CLIENT" -- "$@"; }
+
+mesh_exec() { kubectl -n "$NS" exec -i "deploy/$CLIENT" -c demo-app -- "$@"; }

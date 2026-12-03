@@ -45,6 +45,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/health":
             status, ctype, body = 200, "application/json", json.dumps({"status": "ok"})
+        elif path == "/ready":
+            status, ctype, body = 200, "application/json", json.dumps({"status": "ready"})
         elif path == "/":
             status, ctype = 200, "application/json"
             body = json.dumps({"version": VERSION, "pod": HOSTNAME})
@@ -66,9 +68,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
-
-    def log_message(self, *args):  # silence per-request logs (probes are noisy)
-        pass
 
 
 if __name__ == "__main__":

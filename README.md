@@ -73,10 +73,3 @@ Makefile              shortcuts
 - **Versions pinned** (Istio 1.24.3, kind node v1.31.2) because Istio supports a window of
   Kubernetes versions. Override with `ISTIO_VERSION=... KIND_NODE_IMAGE=... make up`.
 - Container runs as non-root, read-only filesystem, all capabilities dropped; handles SIGTERM.
-
-## Troubleshooting
-
-- Re-running `make up` is safe (idempotent). If you change `app/main.py`, rebuild and restart:
-  `make up && kubectl -n app rollout restart deploy/app-v1 deploy/app-v2`.
-- Pods stuck without sidecar: the namespace must be labelled `istio-injection=enabled` *before* pods are created.
-- `kind load` fails on Docker Desktop with the containerd image store: disable that option or use Docker Engine.

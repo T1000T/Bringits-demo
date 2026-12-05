@@ -43,12 +43,9 @@ kubectl -n app logs deploy/app-v1 -c app
 N=1000 ./scripts/traffic.sh               # more requests = closer to 90/10
 ```
 
-Change the split without touching code:
+Change the split weight:
 
-```bash
-helm upgrade app chart/app -n app --set versions[0].weight=50 --set versions[1].weight=50
-```
-(Easier: edit `versions:` in `chart/app/values.yaml` and run `helm upgrade app chart/app -n app`.)
+edit `versions:`, `weight:` in `chart/app/values.yaml` and run `helm upgrade app chart/app -n app`.
 
 ## Layout
 
